@@ -1,0 +1,10 @@
+.env
+__pycache__/
+.env copy
+.venv/
+*.pyc
+*.pyo
+*.pyd
+.Python
+uv.lock
+poetry.lock
