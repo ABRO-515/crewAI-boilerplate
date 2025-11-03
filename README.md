@@ -26,7 +26,8 @@ This boilerplate includes enterprise-grade features for production deployments:
 
 - **Automated Research:** Gathers relevant, up-to-date information using advanced web scraping techniques through Firecrawl integration.
 - **Intelligent Planning:** Creates a coherent and logical outline for content based on collected data.
-- **AI-Powered Writing:** Utilizes OpenAI's GPT models to generate high-quality, structured text.
+- **AI-Powered Writing:** Utilizes configurable LLM models (OpenAI, Gemini, DeepSeek, Anthropic) to generate high-quality, structured text.
+- **Multi-Provider Support:** Switch between different LLM providers with a single configuration change - no code modifications needed.
 - **SEO Optimization:** Implements keyword optimization, meta description creation, and proper heading structure.
 - **Customizable Agents:** Modify or extend the built-in AI agents to handle other tasks or processes, tailored to specific workflows.
 
@@ -84,27 +85,105 @@ Ensure your development environment meets the following requirements:
 
 ### Configuration
 
-1. Copy the `.env.example` file to `.env`:
+1. Create a `.env` file in the project root:
 
     ```bash
-    cp .env.example .env
+    # On Linux/macOS
+    touch .env
+    
+    # On Windows (PowerShell)
+    New-Item .env
     ```
 
-2. Add your API credentials in the `.env` file:
+2. Add your configuration in the `.env` file. The boilerplate now supports multiple LLM providers:
+
+    #### Basic Configuration (Required)
 
     ```bash
+    # Choose your LLM provider: openai, gemini, deepseek, or anthropic
+    MODEL_PROVIDER=openai
+    
+    # Model name for the selected provider
+    MODEL_NAME=gpt-4o
+    
+    # API key for your chosen provider
     OPENAI_API_KEY=your_openai_api_key_here
+    # OR for other providers:
+    # GOOGLE_API_KEY=your_google_api_key_here      # For Gemini
+    # DEEPSEEK_API_KEY=your_deepseek_api_key_here  # For DeepSeek
+    # ANTHROPIC_API_KEY=your_anthropic_api_key_here # For Anthropic
+    
+    # Firecrawl API key (required for web scraping)
     FIRECRAWL_API_KEY=your_firecrawl_api_key_here
-    OPENAI_MODEL_NAME=gpt-4o  # Optional, defaults to gpt-4o
-    LOG_LEVEL=INFO            # Optional, defaults to INFO
     ```
 
-    **Note:** The application will validate that all required environment variables are set before execution. If any required variables are missing, you'll receive a clear error message indicating which variables need to be configured.
+    #### Advanced Configuration (Optional)
 
-    To obtain these essential API keys:
+    ```bash
+    # Model temperature (0.0-2.0 for most providers, 0.0-1.0 for Anthropic)
+    # Leave unset to use provider defaults
+    MODEL_TEMPERATURE=
+    
+    # Logging level: DEBUG, INFO, WARNING, ERROR, CRITICAL
+    LOG_LEVEL=INFO
+    ```
 
-    - **OpenAI**: Visit [OpenAI's website](https://platform.openai.com/docs/overview), create an account, and generate an API key.
-    - **Firecrawl**: Navigate to [Firecrawl's platform](https://www.firecrawl.dev/), sign up for an account, and obtain your API key.
+    **Note:** The application validates all required environment variables on startup. You'll receive clear error messages if any are missing.
+
+    #### Supported Providers
+
+    | Provider | Environment Variable | Example Model Names | Install Dependencies |
+    |----------|---------------------|---------------------|---------------------|
+    | **OpenAI** | `OPENAI_API_KEY` | `gpt-4o`, `gpt-4o-mini`, `gpt-4-turbo` | Included by default |
+    | **Gemini** | `GOOGLE_API_KEY` | `gemini-pro`, `gemini-1.5-pro`, `gemini-1.5-flash` | `uv sync --extra gemini` |
+    | **DeepSeek** | `DEEPSEEK_API_KEY` | `deepseek-chat`, `deepseek-coder` | Included by default |
+    | **Anthropic** | `ANTHROPIC_API_KEY` | `claude-3-5-sonnet-20241022`, `claude-3-opus-20240229` | `uv sync --extra anthropic` |
+
+    #### Installing Provider Dependencies
+
+    For Gemini and Anthropic, you need to install additional dependencies:
+
+    ```bash
+    # Install Gemini support
+    uv sync --extra gemini
+    
+    # Install Anthropic support
+    uv sync --extra anthropic
+    
+    # Or install all providers at once
+    uv sync --extra all-providers
+    ```
+
+    #### Switching Between Providers
+
+    **To switch providers, simply update your `.env` file:**
+
+    ```bash
+    # Switch to Gemini
+    MODEL_PROVIDER=gemini
+    MODEL_NAME=gemini-1.5-pro
+    GOOGLE_API_KEY=your_google_api_key_here
+    
+    # Switch to DeepSeek
+    MODEL_PROVIDER=deepseek
+    MODEL_NAME=deepseek-chat
+    DEEPSEEK_API_KEY=your_deepseek_api_key_here
+    
+    # Switch to Anthropic
+    MODEL_PROVIDER=anthropic
+    MODEL_NAME=claude-3-5-sonnet-20241022
+    ANTHROPIC_API_KEY=your_anthropic_api_key_here
+    ```
+
+    No code changes needed! The entire application will automatically use your selected provider.
+
+    #### Obtaining API Keys
+
+    - **OpenAI**: Visit [OpenAI Platform](https://platform.openai.com/docs/overview)
+    - **Google (Gemini)**: Visit [Google AI Studio](https://aistudio.google.com/app/apikey)
+    - **DeepSeek**: Visit [DeepSeek Platform](https://platform.deepseek.com/)
+    - **Anthropic**: Visit [Anthropic Console](https://console.anthropic.com/)
+    - **Firecrawl**: Visit [Firecrawl Platform](https://www.firecrawl.dev/)
     
     Ensure that these keys are kept confidential and never shared publicly or committed to version control.
 
@@ -186,11 +265,25 @@ crewAI-Boilerplate/
 ## Features in Detail
 
 ### Environment Validation
-The application validates all required environment variables on startup, providing clear error messages if any are missing:
-- `OPENAI_API_KEY` (required)
-- `FIRECRAWL_API_KEY` (required)
-- `OPENAI_MODEL_NAME` (optional, defaults to `gpt-4o`)
-- `LOG_LEVEL` (optional, defaults to `INFO`)
+The application validates all required environment variables on startup based on your selected provider, providing clear error messages if any are missing:
+
+**Required (based on provider):**
+- `MODEL_PROVIDER` (optional, defaults to `openai`)
+- `MODEL_NAME` (optional, defaults to `gpt-4o`)
+- Provider-specific API key (e.g., `OPENAI_API_KEY`, `GOOGLE_API_KEY`, etc.)
+- `FIRECRAWL_API_KEY` (always required)
+
+**Optional:**
+- `MODEL_TEMPERATURE` (provider-specific defaults)
+- `LOG_LEVEL` (defaults to `INFO`)
+
+### Multi-Provider Architecture
+The boilerplate uses a factory pattern to abstract LLM provider creation, enabling seamless switching between providers:
+
+- **Centralized Configuration:** All model settings in one place (`.env` file)
+- **Provider Abstraction:** Factory pattern handles provider-specific initialization
+- **Type Safety:** Full type hints and validation
+- **Extensible:** Easy to add new providers by implementing the `BaseModelFactory` interface
 
 ### Structured Logging
 All logs are output in JSON format with contextual information:

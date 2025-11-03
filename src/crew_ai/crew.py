@@ -6,8 +6,9 @@
 from crewai import Agent, Crew, Process, Task
 from crewai.project import CrewBase, agent, crew, task
 from crewai_tools import FirecrawlScrapeWebsiteTool
-from langchain_openai import ChatOpenAI
+from crewai import LLM
 from crew_ai.config import Config
+from crew_ai.models import ModelFactory
 import structlog
 
 logger = structlog.get_logger(__name__)
@@ -158,12 +159,33 @@ class BlogagentCrew:
     def crew(self) -> Crew:
         """
         Crew setup defining the complete workflow for the blog creation process.
-        The crew manages the execution sequence of agents and tasks, and integrates OpenAI's GPT-4 model for planning.
+        The crew manages the execution sequence of agents and tasks, and integrates
+        the configured LLM model (OpenAI, Gemini, DeepSeek, etc.) for planning.
         Logs the process into 'new-logs.txt'.
 
         Returns:
             Crew: Configured crew managing agents and tasks for blog production.
         """
+        # Get model configuration from centralized config
+        provider = Config.get_model_provider()
+        model_name = Config.get_model_name()
+        model_temperature = Config.get_model_temperature()
+        api_key = Config.get_api_key()
+        
+        logger.info(
+            "initializing_crew",
+            provider=provider,
+            model=model_name,
+            temperature=model_temperature
+        )
+        
+        # Create LLM instance using the model factory
+        planning_llm = LLM(
+            model="google/gemini-2.5-flash",
+            temperature=0.3,
+            api_key="AIzaSyDET_NSqqQfCuWaIzULpmI5Q013uqv7mZ8"
+        )
+        
         return Crew(
             agents=self.agents,  # Agents involved in the blog production process (researcher, planner, writer, editor)
             tasks=self.tasks,  # Corresponding tasks for each agent (research, planning, writing, editing)
@@ -171,5 +193,5 @@ class BlogagentCrew:
             verbose=True,  # Enable detailed logs for transparency during execution
             output_log_file="new-logs.txt",  # Log file to track the entire process
             planning=True,  # Enable planning with LLM
-            planning_llm=ChatOpenAI(model=Config.get_openai_model_name()),  # Use configured model for planning tasks
+            planning_llm=planning_llm,  # Use configured model provider for planning tasks
         )

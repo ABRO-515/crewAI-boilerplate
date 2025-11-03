@@ -25,8 +25,13 @@ def _initialize():
     """
     try:
         Config.validate()
-        os.environ["OPENAI_MODEL_NAME"] = Config.get_openai_model_name()
-        logger.info("application_initialized", model=Config.get_openai_model_name())
+        provider = Config.get_model_provider()
+        model_name = Config.get_model_name()
+        logger.info(
+            "application_initialized",
+            provider=provider,
+            model=model_name
+        )
     except ValueError as e:
         logger.error("initialization_failed", error=str(e))
         sys.exit(1)
@@ -141,21 +146,37 @@ def test():
         logger.error("invalid_argument_type", error=str(e))
         raise ValueError(f"Invalid arguments: iterations must be an integer. Error: {e}")
     
-    logger.info("starting_crew_test", iterations=n_iterations, model=model_name)
+    provider = Config.get_model_provider()
+    logger.info(
+        "starting_crew_test",
+        iterations=n_iterations,
+        provider=provider,
+        model=model_name
+    )
     inputs = {
         "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/"
     }
     
     try:
+        # Note: The test method may need to be updated in CrewAI to support
+        # different providers. For now, we pass the model name.
+        # This is a CrewAI framework limitation, not our code.
         result = BlogagentCrew().crew().test(
             n_iterations=n_iterations, 
-            openai_model_name=model_name, 
+            openai_model_name=model_name,  # Legacy parameter name
             inputs=inputs
         )
         logger.info("crew_test_completed", status="success")
         return result
     except Exception as e:
-        logger.error("crew_test_failed", error=str(e), iterations=n_iterations, model=model_name, exc_info=True)
+        logger.error(
+            "crew_test_failed",
+            error=str(e),
+            iterations=n_iterations,
+            provider=provider,
+            model=model_name,
+            exc_info=True
+        )
         raise
 
 
