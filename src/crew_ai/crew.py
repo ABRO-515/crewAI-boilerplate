@@ -179,11 +179,13 @@ class BlogagentCrew:
             temperature=model_temperature
         )
         
-        # Create LLM instance using the model factory
+        # Create LLM instance from environment-driven config (provider-agnostic)
+        # Build a model identifier that CrewAI expects; if model already includes a provider prefix, use as-is
+        model_identifier = model_name if "/" in model_name else f"{provider}/{model_name}"
         planning_llm = LLM(
-            model="google/gemini-2.5-flash",
-            temperature=0.3,
-            api_key="AIzaSyDET_NSqqQfCuWaIzULpmI5Q013uqv7mZ8"
+            model=model_identifier,
+            temperature=(model_temperature if model_temperature is not None else 0.3),
+            api_key=api_key
         )
         
         return Crew(

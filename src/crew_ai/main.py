@@ -48,7 +48,7 @@ def run():
     
     logger.info("starting_crew_execution")
     inputs = {
-        "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/l"
+        "url": "https://www.shuraa.in/uae-vision/"
     }
     
     try:
@@ -83,7 +83,7 @@ def train():
     
     logger.info("starting_crew_training", iterations=n_iterations, filename=filename)
     inputs = {
-        "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/"
+        "url": "https://www.shuraa.in/uae-vision/"
     }
     
     try:
@@ -154,7 +154,7 @@ def test():
         model=model_name
     )
     inputs = {
-        "url": "https://openai.com/index/gpt-4o-mini-advancing-cost-efficient-intelligence/"
+        "url": "https://www.shuraa.in/uae-vision/"
     }
     
     try:
